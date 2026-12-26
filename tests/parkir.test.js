@@ -1,0 +1,12 @@
+const test=require("node:test"),assert=require("node:assert"),fs=require("node:fs"),path=require("node:path");
+const html=fs.readFileSync(path.join(__dirname,"..","public","index.html"),"utf8");
+const a=html.indexOf("function calcFee"),b=html.indexOf("function durText");assert.ok(a>0&&b>a,"calcFee found");
+const calcFee=eval("("+html.slice(a,b).trim().replace("function calcFee","function")+")");
+const BKS={grace:10,motor:{first:2000,next:1000,cap:10000},mobil:{first:5000,next:4000,cap:40000}};
+const t0=1700000000000;
+test("grace free",()=>assert.strictEqual(calcFee(BKS,"motor",t0,t0+10*60000).fee,0));
+test("61 min motor = 2h Rp3.000",()=>{const f=calcFee(BKS,"motor",t0,t0+61*60000);assert.strictEqual(f.hours,2);assert.strictEqual(f.fee,3000);});
+test("3h motor Rp4.000",()=>assert.strictEqual(calcFee(BKS,"motor",t0,t0+180*60000).fee,4000));
+test("mobil 20h capped Rp40.000",()=>assert.strictEqual(calcFee(BKS,"mobil",t0,t0+20*3600000).fee,40000));
+test("motor 26h = cap + 2h",()=>assert.strictEqual(calcFee(BKS,"motor",t0,t0+26*3600000).fee,13000));
+test("bank debit pattern present",()=>{for(const k of ["chainlybank_state","parkir_qris","pinHash","chainlysso.session.v1"])assert.ok(html.includes(k),k);});
